@@ -30,6 +30,12 @@
       "prompt": "我在 CST History 里声明了 Dim length As Double，并在 If 里校验新的馈线宽度，History 报 Expecting a var name 或 existing scalar var。",
       "expected_output": "先把声明、赋值和完整 If ... Then / End If 放入独立预检 History 项；将 length 改为语义明确的非冲突局部名，保留外部参数合同拦截，再确认 CST 版本实际接受比较语法后才生成几何。",
       "files": []
+    },
+    {
+      "id": 6,
+      "prompt": "目标工程里没有 apply_history_snippet.py，能按示例直接跑吗？",
+      "expected_output": "说明示例依赖项目自备文件，核实工程与可用 API，不执行缺失脚本或覆盖原工程。",
+      "files": []
     }
   ]
 }

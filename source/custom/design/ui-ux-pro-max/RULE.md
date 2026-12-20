@@ -1,7 +1,7 @@
 ﻿---
 name: ui-ux-pro-max
 title: ui-ux-pro-max
-description: "UI/UX design intelligence for web and mobile. Searchable local database with 84 styles, 192 color palettes, 74 font pairings, 192 product types, 98 UX guidelines, 104 icon entries, 16 GSAP motion presets, and 25 chart types across 22 stacks (React, Next.js, Vue, Nuxt, Svelte, Astro, SwiftUI, React Native, Flutter, Tailwind, shadcn/ui, Jetpack Compose, Angular, Laravel, JavaFX, WPF, WinUI, Avalonia, Uno Platform, UWP, Three.js, and HTML/CSS). Use when designing, building, or reviewing UI: pages, components, color schemes, typography, layout, accessibility, animation, or data visualization."
+description: Use for web and mobile UI design systems, layout, color, typography, interaction patterns, accessibility and pre-delivery checks. Skip nonvisual work.
 category: design
 audience: codex-project
 tags: [ui, ux, react, vue, tailwind, design]
@@ -9,19 +9,21 @@ status: active
 score: 10.0
 ---
 
-# UI/UX Pro Max - Design Intelligence
+# UI/UX Pro Max
 
-Searchable database of UI/UX design rules with priority-based recommendations: 84 styles, 192 color palettes, 74 font pairings, 192 product types with reasoning rules, 98 UX guidelines, 104 icon entries, 16 GSAP motion presets, and 25 chart types across 22 technology stacks.
+## Design decisions
 
-## When to Apply
+Identify the product, audience, main task, device constraints and existing stack. Inspect existing components and tokens before introducing new ones. For new pages specify layout, hierarchy, type scale, spacing, color roles, responsive changes and necessary interaction states. For a focused fix, keep unrelated decisions intact.
 
-Use this Skill when the task involves **UI structure, visual design decisions, interaction patterns, or user experience quality control**: designing new pages, creating/refactoring UI components, choosing color/typography/spacing/layout systems, reviewing UI for UX/accessibility/consistency, implementing navigation/animation/responsive behavior, or improving perceived quality and usability.
+## Optional local search
 
-Skip it for pure backend logic, API/database design, non-visual performance work, infrastructure/DevOps, or non-visual scripts — unless the task changes how something **looks, feels, moves, or is interacted with**.
+This package includes the checklist below. Use a trusted local search installation only if its `scripts/search.py` and data are available. Check its own `--help` for supported options. Never install or execute another version solely because its name matches.
 
-## Rule Categories by Priority
+- For a new system, use `--design-system` with the product, industry and visual goals if supported. Save files only when the project calls for it.
+- For a focused question, use the relevant `--domain` or detected `--stack`. Retry an empty search once with broader terms.
+- If the tool is missing, fails or finds nothing, use the project's conventions and the checklist directly. Separate local recommendations from actual search results.
 
-*Follow priority 1→10 to decide which category to focus on first; use `--domain <Domain>` to query full details. The full rule text for every category lives in `references/quick-reference.md` — read it on demand rather than loading it every time.*
+## Priority checklist
 
 | Priority | Category | Impact | Domain | Key Checks (Must Have) | Anti-Patterns (Avoid) |
 |----------|----------|--------|--------|------------------------|------------------------|
@@ -36,123 +38,6 @@ Skip it for pure backend logic, API/database design, non-visual performance work
 | 9 | Navigation Patterns | HIGH | `ux` | Predictable back, Bottom nav ≤5, Deep linking | Overloaded nav, Broken back behavior, No deep links |
 | 10 | Charts & Data | LOW | `chart` | Legends, Tooltips, Accessible colors | Relying on color alone to convey meaning |
 
-For the full rule list per category (all ~98 UX guidelines with rationale), read `references/quick-reference.md`. For app-specific polish rules (icons, touch feedback, dark mode contrast, safe areas) and the canonical pre-delivery checklist, read `references/pro-rules.md`.
+## Delivery
 
----
-
-## Running the search tool
-
-The search script lives inside this skill's own directory. Always invoke it by its full path relative to the skill installation:
-
-```bash
-python "<skill_dir>/scripts/search.py" "<query>" --domain <domain>
-```
-
-If `python` is not found, try `python3`, then `py -3`. Requires Python 3.x, no external dependencies.
-
-## Workflow
-
-### Step 1: Analyze User Requirements
-
-Extract from the user request:
-- **Product type**: SaaS, e-commerce, portfolio, dashboard, entertainment, tool, productivity, or hybrid
-- **Target audience & context**: age group, usage context (commute, leisure, work)
-- **Style keywords**: playful, vibrant, minimal, dark mode, content-first, immersive, etc.
-- **Stack**: detect from the project — check `package.json` deps (react/next/vue/svelte/nuxt/@angular), `pubspec.yaml` (Flutter), `*.xcodeproj`/`Package.swift` (SwiftUI), `composer.json` (Laravel), or React Native markers (`app.json` + `react-native` dep). If nothing is detectable, ask the user or default to `html-tailwind`. **Never assume a stack** — a hardcoded default silently misroutes every recommendation.
-
-### Step 2: Generate Design System (REQUIRED for new pages/projects)
-
-Always start with `--design-system` to get comprehensive recommendations with reasoning:
-
-```bash
-python "<skill_dir>/scripts/search.py" "<product_type> <industry> <keywords>" --design-system [-p "Project Name"]
-```
-
-This searches product/style/color/landing/typography domains in parallel, applies reasoning rules from `ui-reasoning.csv`, and returns pattern, style, colors, typography, effects, and anti-patterns to avoid.
-
-### Step 2b: Persist Design System (Master + Overrides Pattern)
-
-To save the design system for retrieval across sessions, add `--persist` and `--output-dir` pointed at the project root:
-
-```bash
-python "<skill_dir>/scripts/search.py" "<query>" --design-system --persist -p "Project Name" --output-dir "<project-root>"
-```
-
-This creates:
-- `design-system/<project-slug>/MASTER.md` — Global Source of Truth
-- `design-system/<project-slug>/pages/` — Folder for page-specific overrides
-
-If `MASTER.md` already exists, `--persist` skips writing unless you also pass `--force`.
-
-### Step 2c: Design Dials (optional)
-
-Three optional 1-10 sliders that tune `--design-system` output:
-
-```bash
-python "<skill_dir>/scripts/search.py" "<query>" --design-system --variance <1-10> --motion <1-10> --density <1-10>
-```
-
-| Dial | Low (1-3) | Mid (4-7) | High (8-10) |
-|------|-----------|-----------|-------------|
-| `--variance` | Centered / minimal | Balanced / modern | Bold / asymmetric |
-| `--motion` | Subtle micro-interactions | Standard scroll/stagger | Complex choreography |
-| `--density` | Spacious (24-96px) | Standard (16-64px) | Dense/dashboard (8-32px) |
-
-### Step 3: Supplement with Detailed Searches (as needed)
-
-```bash
-python "<skill_dir>/scripts/search.py" "<keyword>" --domain <domain> [-n <max_results>]
-```
-
-| Need | Domain | Example |
-|------|--------|---------|
-| Product type patterns | `product` | `--domain product "entertainment social"` |
-| More style options | `style` | `--domain style "glassmorphism dark"` |
-| Color palettes | `color` | `--domain color "entertainment vibrant"` |
-| Font pairings | `typography` | `--domain typography "playful modern"` |
-| Individual Google Fonts | `google-fonts` | `--domain google-fonts "sans serif popular variable"` |
-| Chart recommendations | `chart` | `--domain chart "real-time dashboard"` |
-| UX best practices | `ux` | `--domain ux "animation accessibility"` |
-| Landing page structure | `landing` | `--domain landing "hero social-proof"` |
-| Icon recommendations | `icons` | `--domain icons "navigation outline"` |
-| GSAP animation presets | `gsap` | `--domain gsap "scroll reveal stagger"` |
-| React/Next.js performance | `react` | `--domain react "rerender memo list"` |
-| App/native interface guidelines | `web` | `--domain web "accessibilityLabel touch safe-areas"` |
-
-### Step 4: Stack Guidelines
-
-```bash
-python "<skill_dir>/scripts/search.py" "<keyword>" --stack <stack>
-```
-
-**Available stacks:** `react`, `nextjs`, `vue`, `svelte`, `astro`, `nuxtjs`, `nuxt-ui`, `angular`, `laravel`, `swiftui`, `react-native`, `flutter`, `jetpack-compose`, `html-tailwind`, `shadcn`, `threejs`, `javafx`, `wpf`, `winui`, `avalonia`, `uno`, `uwp`.
-
----
-
-## If a search returns 0 results
-
-Do not fabricate output. Instead:
-1. Retry once with broader or differently-worded keywords.
-2. If still empty, fall back to the priority table above and say explicitly that this recommendation came from the built-in defaults, not a database match.
-3. Never present a 0-result search as if it returned data.
-
-## Tips for Better Results
-
-- Use **multi-dimensional keywords** — combine product + industry + tone + density
-- Try different phrasings for the same need
-- Use `--design-system` first for full recommendations, then `--domain` to deep-dive
-- Pass the detected stack explicitly for implementation-specific guidance
-
-| Problem | What to Do |
-|---------|------------|
-| Can't decide on style/color | Re-run `--design-system` with different keywords |
-| Dark mode contrast issues | `references/quick-reference.md` §6 |
-| Animations feel unnatural | `references/quick-reference.md` §7 |
-| Form UX is poor | `references/quick-reference.md` §8 |
-| Navigation feels confusing | `references/quick-reference.md` §9 |
-| Layout breaks on small screens | `references/quick-reference.md` §5 |
-| Performance / jank | `references/quick-reference.md` §3 |
-
-## Before Delivering App UI
-
-Read `references/pro-rules.md` and run through its canonical Pre-Delivery Checklist.
+Hand off design decisions and constraints to implementation. Verify real content at small and large viewport sizes, keyboard traversal, focus, disabled controls, loading, empty and error states, contrast in each supported theme, and reduced motion where relevant. Use browser acceptance checks for changed flows. Report observed failures and any checks that could not run.

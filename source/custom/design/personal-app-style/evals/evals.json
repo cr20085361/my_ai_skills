@@ -1,0 +1,17 @@
+{
+  "skill_name": "personal-app-style",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "按我的风格修复 PyQt6 天线工具深色模式数值框和导出图。",
+      "expected_output": "检查输入框三态渲染、白底输出与主题恢复，未做截图时明确说明。",
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "仅用 Python 计算 S11 最低点。",
+      "expected_output": "不注入桌面界面、主题或打包要求。",
+      "files": []
+    }
+  ]
+}

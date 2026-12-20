@@ -27,7 +27,7 @@ control channel repeatable so the agent can focus on geometry and RF intent.
 
 ## Standard Commands
 
-From the project root:
+The following examples use project-specific scripts and a `cst_common` module. They are not bundled here. Check the target project's files, arguments and output paths before running any example. If unavailable, use the installed CST API and the connection checks below. Never overwrite an existing project with a demo.
 
 ```powershell
 & '<CST_INSTALL>\Python\python.exe' scripts\cst_env_check.py

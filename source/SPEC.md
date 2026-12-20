@@ -34,18 +34,21 @@ source/registry/patrickjs/awesome-cursorrules/
 
 ## 📄 2. 规则源文件结构 (`RULE.md`)
 
+技能根目录以 `RULE.md` 为唯一入口源，不并存大小写不同的 `SKILL.md` 副本。编译器生成入口，嵌套示例中的同名文件可保留。Codex 全局协作约定位于 `source/global/codex/AGENTS.md`，只用于版本管理和只读比对，不参与技能编译。
+
 每个规则子目录下必须包含一个核心正文文件 `RULE.md`。该文件由顶部的 **YAML 元数据前言 (YAML Frontmatter)** 与底部的 **Markdown 格式规则正文** 组成。
 
 ### 2.1 文件模板与格式：
 ```markdown
 ---
 name: python-clean-code              # [必须] 规则的全局唯一ID（仅限小写字母、数字和连字符）
-title: Python 干净代码约束           # [必须] 规则的人类可读标题
+title: Python 干净代码约束           # [可选] 规则的人类可读标题
 description: 编写符合 PEP 8 规范的高可读性 Python 代码的指导原则。 # [必须] 简短功能描述
 category: engineering                 # [必须] 功能分类 (engineering / design / productivity)
+audience: codex-project              # [必须] codex-core / codex-project / archive
 tags: [python, clean-code, pep8]      # [必须] 规则检索标签列表
-status: active                       # [可选] 规则状态 (active / disabled / deprecated)
-score: 10.0                          # [自动/手动] 规则的实时健康度打分（10分制）
+status: active                       # [必须] 规则状态 (active / disabled / deprecated)
+score: 10.0                          # [必须] 规则的实时健康度打分（10分制）
 ---
 
 # 规则正文标题
@@ -91,7 +94,7 @@ commit_hash: a1c2e3f4b5d6e7f8
 为了支持对拉取的第三方规则进行“防覆盖”个性化定制，PGRMS 引入了双层 Override 合并机制：
 1. **文件创建**：对于任何放置在 `source/registry/` 名下的第三方规则，若您需要针对其进行细节微调（例如追加个人特调指令），应在该规则目录下新建一个 `override.md`。
 2. **文件命名与结构**：`override.md` 不需要带有 YAML 前言。它直接以纯 Markdown 编写。
-3. **编译合并机制**：编译器在处理该规则时，会读取原始 `RULE.md`，并在尾部追加 `override.md` 的全部正文。追加时会自动补充统一的二级标题 `## 🛠️ 个人专属修正 (User Personal Override)` 进行内容分隔，确保不破坏原规则架构。
+3. **编译合并机制**：单文件目标（Cursor、Windsurf、Cline）的编译器在处理该规则时，会读取原始 `RULE.md`，并在尾部追加 `override.md` 的全部正文。追加时会自动补充统一的二级标题 `## 🛠️ 个人专属修正 (User Personal Override)` 进行内容分隔，确保不破坏原规则架构。
 
 ---
 
@@ -124,4 +127,3 @@ commit_hash: a1c2e3f4b5d6e7f8
 }
 ```
 编译引擎在检测到目标项目包含该文件时，仅会将 `tags` 有交集的规则合并输出至该项目的 `.cursorrules` / `.clinerules` 等目标中。
-

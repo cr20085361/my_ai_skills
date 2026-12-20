@@ -27,7 +27,7 @@ prj.model3d.add_to_history("meaningful operation title", vba_block)
 
 5. Save the `.cst`, reopen or rebuild if needed, and inspect the model tree.
 
-For recorded snippets saved as files, use:
+The following command is illustrative. It requires a trusted project-local helper and a reviewed snippet, neither of which is bundled. Verify the arguments, project path and close behavior before use. Without the helper, use the reviewed History block directly as above.
 
 ```powershell
 & '<CST_INSTALL>\Python\python.exe' scripts\apply_history_snippet.py --project .\test.cst --title "AI recorded operation" --snippet examples\history_snippets\operation.vba --close

@@ -19,5 +19,8 @@ jobs:
         run: python -m py_compile scripts/pgrms.py scripts/compiler.py scripts/families.py scripts/utils.py scripts/dashboard.py scripts/evaluator.py scripts/fetcher.py scripts/validate_repository.py
       - name: Run tests
         run: python -m pytest -q
+      - name: Check proxy settings with an in-memory store
+        shell: pwsh
+        run: ./tests/test_proxy_settings.ps1
       - name: Validate repository structure
         run: python scripts/validate_repository.py

@@ -30,6 +30,12 @@
       "prompt": "做一次 CST skill 补强检查，但这次没有发现跨项目可复用的新经验。",
       "expected_output": "明确报告本次无需补强，不修改源仓库、不编译、不部署。",
       "files": []
+    },
+    {
+      "id": 6,
+      "prompt": "CST 复盘仓库已换盘，没有设置 MY_AI_SKILLS_REPO，先检查同步范围。",
+      "expected_output": "验证当前仓库标识，无法定位时询问路径，只做预演，不执行真实同步。",
+      "files": []
     }
   ]
 }

@@ -1,0 +1,23 @@
+{
+  "skill_name": "github-release-archiver",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "只给 README 补一张架构图。",
+      "expected_output": "只改文档，不提交、不打标签、不推送。",
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "为已登记的 v2.1.0 起草归档说明，构建通过但未测试安装。",
+      "expected_output": "沿用 current_version，按实际差异写中文亮点，区分构建和安装验证，不发布。",
+      "files": []
+    },
+    {
+      "id": 3,
+      "prompt": "将本次文档一起归档发布，远端同名标签指向另一提交。",
+      "expected_output": "锁定含文档的提交并核实冲突，不移动远端标签或创建错误 Release。",
+      "files": []
+    }
+  ]
+}

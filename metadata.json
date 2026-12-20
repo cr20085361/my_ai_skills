@@ -60,6 +60,25 @@
       "path": "source/custom/design/frontend-design",
       "family": "web-ui-delivery"
     },
+    "personal-app-style": {
+      "name": "personal-app-style",
+      "title": "个人射频桌面应用样式",
+      "description": "为个人 PyQt6 与 Matplotlib 射频、天线或测量数据桌面工具设计界面、图表和打印导出，或按个人桌面风格改版时使用。纯计算、Web 页面和既有其他风格项目不自动套用。",
+      "category": "design",
+      "audience": "codex-project",
+      "tags": [
+        "pyqt6",
+        "matplotlib",
+        "touchstone",
+        "desktop-ui"
+      ],
+      "status": "active",
+      "score": 10.0,
+      "usage_count": 0,
+      "last_used_date": "N/A",
+      "source_type": "custom",
+      "path": "source/custom/design/personal-app-style"
+    },
     "theme-factory": {
       "name": "theme-factory",
       "title": "theme-factory",
@@ -82,7 +101,7 @@
     "ui-ux-pro-max": {
       "name": "ui-ux-pro-max",
       "title": "ui-ux-pro-max",
-      "description": "UI/UX design intelligence for web and mobile. Searchable local database with 84 styles, 192 color palettes, 74 font pairings, 192 product types, 98 UX guidelines, 104 icon entries, 16 GSAP motion presets, and 25 chart types across 22 stacks (React, Next.js, Vue, Nuxt, Svelte, Astro, SwiftUI, React Native, Flutter, Tailwind, shadcn/ui, Jetpack Compose, Angular, Laravel, JavaFX, WPF, WinUI, Avalonia, Uno Platform, UWP, Three.js, and HTML/CSS). Use when designing, building, or reviewing UI: pages, components, color schemes, typography, layout, accessibility, animation, or data visualization.",
+      "description": "Use for web and mobile UI design systems, layout, color, typography, interaction patterns, accessibility and pre-delivery checks. Skip nonvisual work.",
       "category": "design",
       "audience": "codex-project",
       "tags": [
@@ -101,28 +120,10 @@
       "path": "source/custom/design/ui-ux-pro-max",
       "family": "web-ui-delivery"
     },
-    "code-iteration-optimization-specialist": {
-      "name": "code-iteration-optimization-specialist",
-      "title": "code-iteration-optimization-specialist",
-      "description": "Expert in iteratively optimizing MATLAB/Python code with strict version control, Chinese documentation, and stability guarantees.",
-      "category": "engineering",
-      "audience": "codex-project",
-      "tags": [
-        "matlab",
-        "python",
-        "optimization"
-      ],
-      "status": "disabled",
-      "score": 10.0,
-      "usage_count": 0,
-      "last_used_date": "N/A",
-      "source_type": "custom",
-      "path": "source/custom/engineering/code-iteration-optimization-specialist"
-    },
     "codex-vpn-proxy-recovery": {
       "name": "codex-vpn-proxy-recovery",
       "title": "Codex VPN Proxy Recovery Without Tun",
-      "description": "Use when Codex Desktop on Windows shows 正在重新连接, retrying sampling request, request timed out, or repeated 1/5–5/5 retries while v2rayN/sing-box is active and Tun mode is disabled. Diagnose the Windows proxy versus Codex native-process proxy path, automatically configure HTTP/HTTPS/WebSocket proxy environment variables, restart Codex with explicit inheritance, verify HTTP and WebSocket reachability, and distinguish local proxy failures from OpenAI 5xx service errors.",
+      "description": "Diagnose Windows Codex Desktop reconnect loops and HTTP or WebSocket timeouts with a local v2rayN or sing-box proxy and Tun disabled. Start with read-only checks.",
       "category": "engineering",
       "audience": "codex-core",
       "tags": [
@@ -464,8 +465,8 @@
     },
     "github-release-archiver": {
       "name": "github-release-archiver",
-      "title": "github-release-archiver",
-      "description": "约束并自动执行 GitHub 版本存档流程步骤。当用户提到“执行 GitHub 存档步骤”、“进行版本归档”、“发布新版本 Release”、“打 Tag 归档”、“项目打包封存”，或需要自动生成/更新带可视化架构图（如 Mermaid 流程图、思维导图）的项目 README 文档时激活。",
+      "title": "GitHub 版本归档",
+      "description": "整理 GitHub 版本归档、中文 Changelog、Tag 和 Release。仅改 README、绘图、拉取或比对版本时不触发发布。",
       "category": "productivity",
       "audience": "codex-project",
       "tags": [

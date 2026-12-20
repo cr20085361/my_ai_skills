@@ -18,7 +18,7 @@ Use this skill to turn evidence from completed CST work into durable improvement
 Resolve the source repository in this order:
 
 1. `MY_AI_SKILLS_REPO` when it is set.
-2. `D:\AI_project\my_ai_skills` as the user-specific fallback.
+2. The current checkout or an explicitly identified repository. If neither can be verified, ask for its location. Do not assume a drive letter.
 
 Before continuing, verify that the selected directory contains `.pgrms.json`, `scripts/pgrms.py`, `source/custom`, and `source/families/cst/family.json`. Treat this repository as the only source of truth. Never copy an installed global skill back over its source.
 
@@ -81,20 +81,9 @@ python scripts/pgrms.py scan
 python scripts/pgrms.py family validate cst
 python -m pytest -q
 python scripts/validate_repository.py
-python scripts/pgrms.py sync-skills --family cst --apply
+python scripts/pgrms.py sync-skills --family cst
 ```
 
-Use `--home <temporary-path>` before the real synchronization when changing deployment behavior. Verify the installed file trees against the fresh build manifest. Do not use the broad `deploy` command for a skills-only retrospective because it also manages unrelated global configuration.
+Add `--apply` to the final command only for an authorized synchronization. Test with `--home <temporary-path>` before the real synchronization when changing deployment behavior. Verify the installed file trees against the fresh build manifest. Do not use the broad `deploy` command for a skills-only retrospective because it also manages unrelated global configuration.
 
 Report the source diff, validation evidence, synchronization targets, backups, and a suggested commit message. Do not commit, tag, push, or create a release.
-
-## Initial evidence batch
-
-When the antenna taper incident is reviewed, evaluate these as candidates rather than assuming they must be written:
-
-- parser-safe CST VBA identifiers and complete `If ... Then` guards;
-- an explicit mapping between parameter semantics and physical coordinate endpoints;
-- endpoint geometry measurements, orientation checks, and zero-change regression for tapers;
-- structure update, rebuild, save, close, reopen, and persistence checks after History errors.
-
-Route accepted items through the family ownership map and keep one canonical copy of each rule.

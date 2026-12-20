@@ -8,7 +8,7 @@ with sync_playwright() as p:
 
     # Navigate to page and wait for it to fully load
     page.goto('http://localhost:5173')
-    page.wait_for_load_state('networkidle')
+    page.get_by_role('main').wait_for()  # Adapt to the page's ready state
 
     # Discover all buttons on the page
     buttons = page.locator('button').all()

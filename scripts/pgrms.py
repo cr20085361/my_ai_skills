@@ -15,6 +15,8 @@ import re
 import subprocess
 import hashlib
 import tempfile
+import stat
+from pathlib import Path
 
 # 将脚本所在目录加入系统路径以方便导入其他模块
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
@@ -224,8 +226,9 @@ def parse_rule_metadata(rule_file_path, source_type, category, relative_path):
         if not metadata["name"]:
             metadata["name"] = os.path.basename(os.path.dirname(rule_file_path))
         normalized_name = normalize_rule_name(metadata["name"])
-        if normalized_name:
-            metadata["name"] = normalized_name
+        if not normalized_name:
+            raise ValueError("invalid rule name")
+        metadata["name"] = normalized_name
         if not metadata["title"]:
             metadata["title"] = metadata["name"]
 
@@ -613,6 +616,14 @@ def deploy_global_skill_packages(dist_skills, home_dir=None, backup=True, target
     return deployed_dirs
 
 
+def sha256_file(path):
+    digest = hashlib.sha256()
+    with open(path, "rb") as handle:
+        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
 def hash_file_tree(root_dir):
     """Return deterministic SHA-256 hashes keyed by relative file path."""
     hashes = {}
@@ -623,11 +634,7 @@ def hash_file_tree(root_dir):
         for filename in sorted(files):
             path = os.path.join(current_root, filename)
             rel = os.path.relpath(path, root_dir).replace("\\", "/")
-            digest = hashlib.sha256()
-            with open(path, "rb") as handle:
-                for chunk in iter(lambda: handle.read(1024 * 1024), b""):
-                    digest.update(chunk)
-            hashes[rel] = digest.hexdigest()
+            hashes[rel] = sha256_file(path)
     return hashes
 
 
@@ -745,12 +752,12 @@ def run_sync_skills(family_ids=None, apply=False, home_dir=None):
         return manifest
 
 
-def get_vscode_user_prompts_dir(home_dir=None):
+def get_vscode_user_prompts_dir(home_dir=None, *, use_environment=True):
     """
     返回 VS Code 用户级 prompts 目录。
     优先读取环境变量覆盖，便于测试和跨环境部署。
     """
-    env_prompts_dir = os.environ.get("VSCODE_USER_PROMPTS_FOLDER")
+    env_prompts_dir = use_environment and os.environ.get("VSCODE_USER_PROMPTS_FOLDER")
     if env_prompts_dir:
         return os.path.abspath(os.path.expanduser(env_prompts_dir))
 
@@ -766,7 +773,7 @@ def get_vscode_user_prompts_dir(home_dir=None):
     if sys.platform == "darwin":
         return os.path.join(base_home, "Library", "Application Support", "Code", "User", "prompts")
 
-    config_home = os.environ.get("XDG_CONFIG_HOME", os.path.join(base_home, ".config"))
+    config_home = (use_environment and os.environ.get("XDG_CONFIG_HOME")) or os.path.join(base_home, ".config")
     return os.path.join(config_home, "Code", "User", "prompts")
 
 
@@ -952,6 +959,128 @@ def run_deploy(project_path=None, target="all", apply=False, home_dir=None):
     cli_summary(f"一键部署完成 | 耗时 {elapsed:.2f}s")
 
 
+def is_link(path):
+    """Also skip NTFS junctions on Python versions without Path.is_junction."""
+    info = path.lstat()
+    return stat.S_ISLNK(info.st_mode) or bool(
+        getattr(info, "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT
+    )
+
+
+def has_link_component(path):
+    """Inspect path components from the filesystem root before opening any file."""
+    path = path.absolute()
+    for part in (*reversed(path.parents), path):
+        try:
+            if is_link(part):
+                return True
+        except FileNotFoundError:
+            break
+    return False
+
+
+def compare_installed_skills(root, expected, managed):
+    """Inspect only expected package files. Never hash an unrelated local package."""
+    result = {key: [] for key in ("matching", "changed", "missing", "excluded", "unmanaged", "skipped")}
+    try:
+        if has_link_component(root):
+            result["skipped"].append(str(root))
+            return result
+        local = {p.name for p in root.iterdir() if not p.name.startswith(".")}
+    except FileNotFoundError:
+        local = set()
+    except OSError:
+        result["skipped"].append(str(root))
+        return result
+    for name in sorted(local | expected.keys()):
+        package = root / name
+        try:
+            if name not in local:
+                status = "missing"
+            elif is_link(package):
+                status = "skipped"
+            elif not package.is_dir():
+                if name not in expected:
+                    continue
+                status = "changed"
+            elif name not in expected:
+                status = "excluded" if name in managed else "unmanaged"
+            else:
+                status = compare_package(package, expected[name])
+        except OSError:
+            status = "skipped"
+        result[status].append(name)
+    return result
+
+
+def compare_package(package, expected):
+    pending = [package]
+    found = set()
+    while pending:
+        for path in pending.pop().iterdir():
+            if is_link(path):
+                return "skipped"
+            if path.is_dir():
+                if path.name not in {"__pycache__", ".pytest_cache"}:
+                    pending.append(path)
+                continue
+            if path.suffix == ".pyc":
+                continue
+            relative = path.relative_to(package).as_posix()
+            if relative not in expected or not path.is_file():
+                return "changed"
+            if sha256_file(path) != expected[relative]:
+                return "changed"
+            found.add(relative)
+    return "matching" if found == expected.keys() else "changed"
+
+
+def run_local_audit(home_dir=None):
+    """Compare a fresh temporary build against installed files, without deploying."""
+    from compiler import compile_for_antigravity, compile_for_codex, load_active_rules
+
+    metadata = build_repository_metadata()
+    rules = load_active_rules(metadata=metadata)
+    with tempfile.TemporaryDirectory(prefix="pgrms-audit-") as staging:
+        compile_for_antigravity(rules, dist_root=staging)
+        compile_for_codex(rules, dist_root=staging)
+        targets = build_skill_sync_manifest(staging, rules, [])["targets"]
+
+    if home_dir is not None and not str(home_dir).strip():
+        raise ValueError("empty audit home")
+    home = Path(home_dir or os.path.expanduser("~"))
+    report = {}
+    for folder, target in ((".agent", "antigravity"), (".agents", "antigravity"), (".codex", "codex")):
+        result = compare_installed_skills(home / folder / "skills", targets[target], metadata["rules"])
+        report[folder] = result
+        print(f"{folder}/skills: {len(result['matching'])} matching")
+        for key, names in result.items():
+            if key != "matching" and names:
+                print(f"  {key} ({len(names)}): {', '.join(names)}")
+
+    prompts = Path(get_vscode_user_prompts_dir(home_dir, use_environment=home_dir is None))
+    chinese = Path(SOURCE_DIR) / "custom/productivity/chinese-output-constraint/RULE.md"
+    instructions = {
+        home / ".gitignore_global": (Path(ROOT_DIR) / ".gitignore_global").read_text("utf-8-sig"),
+        home / ".codex/AGENTS.md": (Path(SOURCE_DIR) / "global/codex/AGENTS.md").read_text("utf-8-sig"),
+        home / ".gemini/GEMINI.md": (Path(ROOT_DIR) / "GEMINI.md").read_text("utf-8-sig"),
+        prompts / "pgrms-global.instructions.md": build_vscode_global_instruction_content(str(chinese)),
+    }
+    report["instructions"] = {}
+    for path, content in instructions.items():
+        status = "missing"
+        try:
+            if has_link_component(path) or (path.exists() and not path.is_file()):
+                status = "skipped"
+            elif path.is_file():
+                status = "matching" if path.read_text("utf-8-sig") == content else "changed"
+        except (OSError, UnicodeError):
+            status = "skipped"
+        report["instructions"][path.name] = status
+        print(f"{path.name}: {status}")
+    return report
+
+
 def main():
     parser = argparse.ArgumentParser(
         description="PGRMS (个人全局规则管理系统) 核心控制 CLI 工具",
@@ -962,6 +1091,8 @@ def main():
 
     # 1. scan 命令
     subparsers.add_parser("scan", help="扫描 source/ 目录重建 metadata.json 索引库")
+    audit_parser = subparsers.add_parser("audit-local", help="只读比对用户技能目录与全局指令")
+    audit_parser.add_argument("--home", help="指定要检查的用户目录")
 
     # 2. list 命令
     list_parser = subparsers.add_parser("list", help="列出当前所有的规则状态及健康评分")
@@ -1048,6 +1179,8 @@ def main():
 
     if args.command == "scan":
         scan_repository()
+    elif args.command == "audit-local":
+        run_local_audit(args.home)
     elif args.command == "list":
         list_rules(sort_by=args.sort)
     elif args.command == "compile":

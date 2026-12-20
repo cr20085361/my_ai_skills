@@ -1,0 +1,23 @@
+{
+  "skill_name": "codex-vpn-proxy-recovery",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "系统代理已开，HTTP 能通但 WebSocket 超时，只想查原因。",
+      "expected_output": "分开检查握手和进程环境，包含 HTTP(S) 变量；只预演，不展示代理原值、不改配置或重启。",
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "代理端口没有监听，能直接应用修复吗？",
+      "expected_output": "在设置环境前停止，核实提供方与实际监听端口。",
+      "files": []
+    },
+    {
+      "id": 3,
+      "prompt": "预演后进程变了，或系统有独立的 NO_PROXY 绕过列表。",
+      "expected_output": "拒绝直接写入，重新核实监听进程和有效绕过配置。",
+      "files": []
+    }
+  ]
+}

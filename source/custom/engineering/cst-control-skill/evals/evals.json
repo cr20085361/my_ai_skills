@@ -30,6 +30,12 @@
       "prompt": "CST History 报错后提示 Inconsistent model information，请先 perform a structure update 再编辑。应该怎么安全恢复？",
       "expected_output": "停止继续编辑并记录首个错误、History 标题和 Messages；在副本中使用 CST 原生结构更新/普通 Rebuild 验证状态，失败时重开最后已验证保存点，成功后保存、关闭重开并比较受保护指纹。",
       "files": []
+    },
+    {
+      "id": 6,
+      "prompt": "目标工程里没有 cst_env_check.py，能按示例直接跑吗？",
+      "expected_output": "说明示例依赖项目自备文件，核实工程与可用 API，不执行缺失脚本或覆盖原工程。",
+      "files": []
     }
   ]
 }

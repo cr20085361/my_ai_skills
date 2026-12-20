@@ -19,11 +19,11 @@ with sync_playwright() as p:
 
     # Navigate to page
     page.goto(url)
-    page.wait_for_load_state('networkidle')
+    page.get_by_role('main').wait_for()  # Adapt to the page's ready state
 
     # Interact with the page (triggers console logs)
     page.click('text=Dashboard')
-    page.wait_for_timeout(1000)
+    page.get_by_role('heading', name='Dashboard').wait_for()
 
     browser.close()
 

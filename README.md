@@ -4,7 +4,7 @@ PGRMS 用于集中存储、校验、编译和部署可供 Codex、Cursor、Winds
 
 这个仓库面向代码代理与本地自动化场景，重点做了几件事：
 
-- 统一维护 `source/` 下的 30 条规则源（20 条启用、10 条停用；Codex 默认编译 19 条）
+- 统一维护 `source/` 下的 30 条规则源（21 条启用、9 条停用，Codex 默认编译 20 条），另有独立的 Codex 全局协作约定
 - 通过 `metadata.json` 与 `dashboard.html` 提供可检索、可视化的规则索引
 - 支持面向不同 IDE/代理的多目标编译
 - 支持项目级绑定与按标签筛选注入
@@ -15,8 +15,8 @@ PGRMS 用于集中存储、校验、编译和部署可供 Codex、Cursor、Winds
 ```mermaid
 graph TB
     subgraph SRC["source/ 规则源"]
-        D["design/ (5)"]
-        E["engineering/ (15)"]
+        D["design/ (6)"]
+        E["engineering/ (14)"]
         P["productivity/ (10)"]
         F["families/*/family.json"]
     end
@@ -130,6 +130,29 @@ Codex 编译默认只纳入 `audience: codex-core` 或 `audience: codex-project`
 
 显式使用 `--family cst` 时会按 Manifest 顺序完整编译 CST 技能族，不再使用项目 tags 拆分成员。
 
+## 本地规则自检
+
+```powershell
+python scripts/pgrms.py audit-local
+python scripts/pgrms.py audit-local --home <待检查的用户目录>
+```
+
+自检在临时目录编译当前源码，按相对路径和 SHA-256 比较 `~/.agent/skills`、`~/.agents/skills` 和 `~/.codex/skills`。它不更新索引、不改用户配置、不执行已安装技能。还会比对 Codex、Gemini、VS Code 全局指令和 `.gitignore_global` 文本，忽略 UTF-8 BOM 和换行差异。指定 `--home` 时不使用外部 VS Code 路径覆盖。
+
+| 结果 | 含义 |
+| --- | --- |
+| matching / changed | 与编译包一致 / 存在差异。按目录名比对，无法据此判断新旧或归属 |
+| missing | 应部署的目录不存在，可能另有版本后缀不同的副本 |
+| excluded | 同名规则存在，但此目标本轮未编译它 |
+| unmanaged | 目录名未进入当前规则索引，仅列名 |
+| skipped | 遇到链接、不可读文件等，未完成核对 |
+
+自检忽略隐藏技能根目录项、Python 字节码和测试缓存。发现差异时先核对来源，保留独立安装和本地修改。命令正常完成时返回 0，差异仅作报告。
+
+[Codex 全局协作约定](source/global/codex/AGENTS.md) 单独管理模型选择、任务概要命名和交接验收。它不计入技能数，`deploy` 和 `sync-skills` 均不会覆盖 `~/.codex/AGENTS.md`。变更时先比对两份文件，保留用户新增约定，合并后用 `audit-local` 核对。
+
+本轮取舍与兼容性变化详见 [2026-12-21 自检记录](archive/2026-12-21-rule-audit.md)。
+
 ## 技能族与定向同步
 
 技能族是非部署型管理层。可部署 Skill 仍保持在原有平级目录中；`source/families/<family-id>/family.json` 只描述成员、职责、依赖、知识归属和治理入口。
@@ -216,6 +239,7 @@ python scripts/pgrms.py deploy --apply
 ```powershell
 python -m py_compile scripts\pgrms.py scripts\compiler.py scripts\families.py scripts\utils.py scripts\dashboard.py scripts\evaluator.py scripts\fetcher.py scripts\validate_repository.py
 python -m pytest -q
+pwsh -NoProfile -File tests/test_proxy_settings.ps1
 python scripts\validate_repository.py
 ```
 
@@ -354,6 +378,6 @@ flowchart LR
 
 审查结论与恢复方式见 [技能治理报告](archive/2026-09-07-skill-audit.md)。停用采用 `status: disabled`，保留源码和工具资源；不以默认评分 10 或未接入统计的使用次数 0 判断价值。
 
-计划增强的唯一维护源为 `source/custom/productivity/plan-enhancer/RULE.md`，同目录保留 UI 元数据和轻量用例；经 `compile --target codex` 生成 `SKILL.md`。该技能配合原生 Plan 模式，由用户手动切换模型；不自动调度代理。技能自身及输出计划均无固定字数、token 数或步骤数上限，先保证信息充分、决策完整和验收可执行，再通过删除重复与无关内容提高 token 效率。个人 AGENTS.md 中的触发规则已单独安装，技能同步不会修改 AGENTS.md。
+计划增强的唯一维护源为 `source/custom/productivity/plan-enhancer/RULE.md`，同目录保留 UI 元数据和轻量用例；经 `compile --target codex` 生成 `SKILL.md`。该技能配合原生 Plan 模式，由用户手动切换模型；不自动调度代理。技能自身及输出计划均无固定字数、token 数或步骤数上限，先保证信息充分、决策完整和验收可执行，再通过删除重复与无关内容提高 token 效率。技能同步不会修改个人 AGENTS.md。
 
 `audience: archive` 仅排除 Codex 编译；需要从所有目标停用时必须设置 `status: disabled`。`sync-skills` 是增量覆盖，不会移除旧部署残留，停用后需按确切名称备份移出发现目录。不要执行全量同步覆盖尚未回收到仓库的本地新版本。

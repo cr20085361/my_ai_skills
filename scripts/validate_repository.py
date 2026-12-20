@@ -65,6 +65,8 @@ def validate_rule_files(errors):
     seen_paths = {}
     for path in find_rule_files():
         rel = os.path.relpath(path, ROOT_DIR).replace("\\", "/")
+        if any(name.casefold() == "skill.md" for name in os.listdir(os.path.dirname(path))):
+            errors.append(f"{rel}: remove duplicate top-level SKILL.md; compile from RULE.md")
         meta = parse_frontmatter(path)
         if not meta:
             errors.append(f"{rel}: missing YAML frontmatter")
@@ -204,6 +206,9 @@ def validate_dashboard_freshness(errors):
 
 def main():
     errors = []
+    agents = os.path.join(SOURCE_DIR, "global", "codex", "AGENTS.md")
+    if not os.path.isfile(agents) or not os.path.getsize(agents):
+        errors.append("missing or empty source/global/codex/AGENTS.md")
     expected_names = validate_rule_files(errors)
     families, family_errors = load_family_manifests(
         SOURCE_DIR,

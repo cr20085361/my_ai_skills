@@ -28,6 +28,7 @@ EXCLUDED_PACKAGE_NAMES = {
 }
 
 CODEX_ALLOWED_AUDIENCES = {"codex-core", "codex-project"}
+PACKAGE_ENTRY_NAMES = {"rule.md", "override.md", "skill.md"}
 CODEX_SOURCE_ONLY_FRONTMATTER_KEYS = {
     "audience",
     "category",
@@ -215,52 +216,42 @@ def compile_for_cline(rules, output_dir=None):
     cli_success(f"Roo-Cline 规则文件: {rooclinerules_file}")
 
 
-def compile_for_antigravity(rules, output_dir=None, dist_root=None):
-    """
-    编译并生成 Antigravity/Gemini 全局技能包。
-    """
-    if output_dir:
-        antigravity_dist = os.path.join(output_dir, ".gemini", "antigravity", "skills")
-    else:
-        antigravity_dist = os.path.join(dist_root or DIST_DIR, "antigravity", "skills")
+def compile_packages(rules, destination, write_entry):
+    """Generate the root entry only from RULE.md, preserving nested resources."""
+    for rule in rules:
+        if not re.fullmatch(r"[a-z0-9][a-z0-9-]*", rule["name"]):
+            raise ValueError(f"invalid package name: {rule['name']!r}")
+        source = os.path.join(ROOT_DIR, rule["path"], "RULE.md")
+        if not os.path.isfile(source):
+            raise FileNotFoundError(source)
 
-    if os.path.exists(antigravity_dist):
-        try:
-            shutil.rmtree(antigravity_dist)
-        except Exception as e:
-            cli_warning(f"清空旧的 antigravity 编译文件夹失败: {str(e)}")
-
-    os.makedirs(antigravity_dist, exist_ok=True)
-
-    success_count = 0
+    if os.path.exists(destination):
+        shutil.rmtree(destination)
+    os.makedirs(destination)
     for rule in rules:
         src_dir = os.path.join(ROOT_DIR, rule["path"])
-        src_rule_file = os.path.join(src_dir, "RULE.md")
+        dst_dir = os.path.join(destination, rule["name"])
+        os.makedirs(dst_dir)
+        write_entry(os.path.join(src_dir, "RULE.md"), os.path.join(dst_dir, "SKILL.md"))
+        names = os.listdir(src_dir)
+        for item in set(names) - package_ignore(src_dir, names):
+            if item.casefold() in PACKAGE_ENTRY_NAMES:
+                continue
+            src = os.path.join(src_dir, item)
+            dst = os.path.join(dst_dir, item)
+            if os.path.isdir(src):
+                shutil.copytree(src, dst, ignore=package_ignore)
+            else:
+                shutil.copy2(src, dst)
 
-        if not os.path.exists(src_rule_file):
-            continue
 
-        dst_rule_dir = os.path.join(antigravity_dist, rule["name"])
-        os.makedirs(dst_rule_dir, exist_ok=True)
-
-        dst_skill_file = os.path.join(dst_rule_dir, "SKILL.md")
-        try:
-            shutil.copy2(src_rule_file, dst_skill_file)
-
-            for item in os.listdir(src_dir):
-                if item in ("RULE.md", "override.md") or item in EXCLUDED_PACKAGE_NAMES:
-                    continue
-                item_src = os.path.join(src_dir, item)
-                item_dst = os.path.join(dst_rule_dir, item)
-                if os.path.isdir(item_src):
-                    shutil.copytree(item_src, item_dst, ignore=package_ignore)
-                else:
-                    shutil.copy2(item_src, item_dst)
-            success_count += 1
-        except Exception as e:
-            cli_warning(f"编译 Antigravity 技能 {rule['name']} 失败: {str(e)}")
-
-    cli_success(f"Antigravity 技能包: {success_count} 个 → {antigravity_dist}")
+def compile_for_antigravity(rules, output_dir=None, dist_root=None):
+    if output_dir:
+        destination = os.path.join(output_dir, ".gemini", "antigravity", "skills")
+    else:
+        destination = os.path.join(dist_root or DIST_DIR, "antigravity", "skills")
+    compile_packages(rules, destination, shutil.copy2)
+    cli_success(f"Antigravity 技能包: {len(rules)} 个 → {destination}")
 
 
 def package_ignore(dir_path, names):
@@ -318,33 +309,8 @@ def compile_for_codex(rules, output_dir=None, dist_root=None):
         codex_dist = os.path.join(output_dir, ".codex", "skills")
     else:
         codex_dist = os.path.join(dist_root or DIST_DIR, "codex", "skills")
-    if os.path.exists(codex_dist):
-        shutil.rmtree(codex_dist)
-    os.makedirs(codex_dist, exist_ok=True)
-
-    success_count = 0
-    for rule in rules:
-        src_dir = os.path.join(ROOT_DIR, rule["path"])
-        src_rule_file = os.path.join(src_dir, "RULE.md")
-        if not os.path.exists(src_rule_file):
-            continue
-
-        dst_rule_dir = os.path.join(codex_dist, rule["name"])
-        os.makedirs(dst_rule_dir, exist_ok=True)
-        write_codex_skill(src_rule_file, os.path.join(dst_rule_dir, "SKILL.md"))
-
-        for item in os.listdir(src_dir):
-            if item in ("RULE.md", "override.md") or item in EXCLUDED_PACKAGE_NAMES:
-                continue
-            item_src = os.path.join(src_dir, item)
-            item_dst = os.path.join(dst_rule_dir, item)
-            if os.path.isdir(item_src):
-                shutil.copytree(item_src, item_dst, ignore=package_ignore)
-            else:
-                shutil.copy2(item_src, item_dst)
-        success_count += 1
-
-    cli_success(f"Codex local skills: {success_count} -> {codex_dist}")
+    compile_packages(rules, codex_dist, write_codex_skill)
+    cli_success(f"Codex local skills: {len(rules)} -> {codex_dist}")
 
 
 # 编译器映射表，用于 IDE 偏好控制
